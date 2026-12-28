@@ -4,35 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>National Pro League</title>
+<link rel="icon" href="icone.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0d1020;color:#eef0f8;font-family:system-ui,sans-serif;line-height:1.6}
-nav{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:14px;background:#151a30;position:sticky;top:0}
-a{color:#eef0f8;text-decoration:none}
-header{text-align:center;padding:72px 16px;background:linear-gradient(160deg,#232b5c,#0d1020)}
+body{background:#08090a;color:#f5f4ee;font-family:system-ui,sans-serif;line-height:1.6}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:center;padding:14px;background:#131510;position:sticky;top:0}
+a{color:#f5f4ee;text-decoration:none}
+header{text-align:center;padding:24px 16px 56px;background:linear-gradient(160deg,#1d2410,#08090a)}
 h1{font-size:clamp(2rem,9vw,3.5rem);line-height:1.1;text-transform:uppercase}
-header p{margin:16px 0 28px;color:#b9bfda}
-.btn{display:inline-block;background:#5865f2;padding:12px 24px;border-radius:8px;font-weight:700}
+header p{margin:16px 0 28px;color:#d6d3c4}
+.btn{display:inline-block;background:#e9b949;color:#08090a;padding:12px 24px;border-radius:8px;font-weight:700}
 section{max-width:760px;margin:auto;padding:40px 16px;scroll-margin-top:60px}
-h2{color:#ffc94a;margin-bottom:16px}
-.card{background:#151a30;border-radius:12px;padding:20px;margin-bottom:14px}
-select,input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #333b66;background:#0d1020;color:#eef0f8;max-width:100%}
-button{background:#5865f2;border:0;font-weight:700;margin:4px 0}
+h2{color:#e9b949;margin-bottom:16px}
+.card{background:#131510;border:1px solid #2c2a18;border-top:3px solid #7fb82e;border-radius:12px;padding:20px;margin-bottom:14px}
+select,input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #5a4c1e;background:#08090a;color:#f5f4ee;max-width:100%}
+button{background:#e9b949;color:#08090a;border:0;font-weight:700;margin:4px 0}
 .champ{display:block;width:100%;margin-bottom:10px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.9rem}
-td,th{padding:6px 4px;border-bottom:1px solid #2a3158;text-align:left}
+td,th{padding:6px 4px;border-bottom:1px solid #34361f;text-align:left}
 td input{width:100%;padding:6px}
 #saisie input[data-k=joueur]{min-width:120px}
 #saisie input:not([data-k=joueur]){width:56px}
 img.capture{width:100%;margin:8px 0}
 [data-page][hidden]{display:none}
-nav a[aria-current]{color:#ffc94a;font-weight:700}
-footer{text-align:center;padding:24px;color:#8f96b8}
+nav a[aria-current]{color:#e9b949;font-weight:700}
+.logo{width:100%;max-width:460px;border-radius:16px;margin-bottom:20px}
+nav img{width:32px;height:32px}
+footer{text-align:center;padding:24px;color:#97937f}
 </style>
 </head>
 <body>
 <nav>
+  <a href="#accueil" aria-label="Accueil"><img src="icone.png" alt=""></a>
   <a href="#accueil">Accueil</a>
   <a href="#competitions">Compétitions</a>
   <a href="#recrutement">Recrutement</a>
@@ -40,6 +44,7 @@ footer{text-align:center;padding:24px;color:#8f96b8}
   <a href="#gm">Espace GM</a>
 </nav>
 <header data-page="accueil">
+  <img class="logo" src="logo.jpg" alt="Logo National Pro League">
   <h1>National Pro League</h1>
   <p>Compétitivité • Fidélité • Respect</p>
   <a class="btn" data-discord href="#">Rejoindre le Discord</a>
@@ -84,7 +89,7 @@ function montrer() {
   else if (h) retourDiscord = false;
   const page = pages.some(p => p.dataset.page === h) ? h : retourDiscord ? "gm" : "accueil";
   pages.forEach(p => p.hidden = p.dataset.page !== page);
-  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + page && !a.ariaLabel ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   scrollTo(0, 0);
 }
 addEventListener("hashchange", montrer);
