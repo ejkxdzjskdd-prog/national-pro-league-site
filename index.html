@@ -28,23 +28,25 @@ footer{text-align:center;padding:24px;color:#8f96b8}
 </nav>
 <header id="accueil">
   <h1>National Pro League</h1>
-  <p>Le serveur Discord compétitif : affronte les meilleurs.</p>
+  <p>Compétitivité • Fidélité • Respect</p>
   <a class="btn" data-discord href="#">Rejoindre le Discord</a>
 </header>
 <section id="competitions">
   <h2>Compétitions</h2>
-  <div class="card">La NPL organise des compétitions entre équipes. Les dates et le règlement sont communiqués sur le Discord.</div>
+  <div class="card"><h3>L1</h3><p>Débute le 8 février<br>10 € par équipe<br>Cashprize : 120 à 200 €</p></div>
+  <div class="card"><h3>L2</h3><p>Débute le 8 février<br>Caution de 5 €, rendue s'il n'y a pas de forfait général</p></div>
+  <div class="card"><h3>National Cup</h3><p>Débute le 8 février<br>5 € par équipe<br>Cashprize : 40 à 80 €</p></div>
 </section>
 <section id="recrutement">
   <h2>Recrutement</h2>
-  <div class="card"><h3>Équipes</h3><p>Inscris ton équipe pour participer à nos compétitions.</p></div>
+  <div class="card"><h3>Équipes</h3><p>Inscris ton équipe pour participer à nos compétitions.</p><p style="margin-top:12px"><a class="btn" href="https://national-pro-league-form.onrender.com">Inscrire mon équipe</a></p></div>
   <div class="card"><h3>Staff</h3><p>Aide à organiser et à faire vivre la ligue.</p></div>
   <a class="btn" data-discord href="#">Postuler sur Discord</a>
 </section>
 <footer>National Pro League</footer>
 <script>
 // Colle ton lien d'invitation entre les guillemets
-const LIEN_DISCORD = "";
+const LIEN_DISCORD = "https://discord.gg/8n6rDk6sbu";
 if (LIEN_DISCORD) document.querySelectorAll("[data-discord]").forEach(a => a.href = LIEN_DISCORD);
 </script>
 </body>
