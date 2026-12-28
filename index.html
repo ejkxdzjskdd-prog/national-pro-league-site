@@ -6,7 +6,6 @@
 <title>National Pro League</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
 body{background:#0d1020;color:#eef0f8;font-family:system-ui,sans-serif;line-height:1.6}
 nav{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:14px;background:#151a30;position:sticky;top:0}
 a{color:#eef0f8;text-decoration:none}
@@ -27,6 +26,8 @@ td input{width:100%;padding:6px}
 #saisie input[data-k=joueur]{min-width:120px}
 #saisie input:not([data-k=joueur]){width:56px}
 img.capture{width:100%;margin:8px 0}
+[data-page][hidden]{display:none}
+nav a[aria-current]{color:#ffc94a;font-weight:700}
 footer{text-align:center;padding:24px;color:#8f96b8}
 </style>
 </head>
@@ -38,31 +39,31 @@ footer{text-align:center;padding:24px;color:#8f96b8}
   <a href="#classements">Classements</a>
   <a href="#gm">Espace GM</a>
 </nav>
-<header id="accueil">
+<header data-page="accueil">
   <h1>National Pro League</h1>
   <p>Compétitivité • Fidélité • Respect</p>
   <a class="btn" data-discord href="#">Rejoindre le Discord</a>
 </header>
-<section id="competitions">
+<section data-page="competitions" hidden>
   <h2>Compétitions</h2>
   <div class="card"><h3>L1</h3><p>Débute le 8 février<br>10 € par équipe<br>Cashprize : 120 à 200 €</p></div>
   <div class="card"><h3>L2</h3><p>Débute le 8 février<br>Caution de 5 €, rendue s'il n'y a pas de forfait général</p></div>
   <div class="card"><h3>National Cup</h3><p>Débute le 8 février<br>5 € par équipe<br>Cashprize : 40 à 80 €</p></div>
 </section>
-<section id="classements">
+<section data-page="classements" hidden>
   <h2>Classements</h2>
   <select id="periode"><option value="semaine">Semaine</option><option value="saison">Toute la saison</option></select>
   <select id="semaine"></select>
   <select id="compet"><option value="">Toutes</option><option>L1</option><option>L2</option><option>National Cup</option></select>
   <div id="resultats"><div class="card">Chargement…</div></div>
 </section>
-<section id="gm">
+<section data-page="gm" hidden>
   <h2>Espace GM</h2>
   <div id="compte" class="card">Chargement…</div>
   <div id="espace"></div>
   <div id="fondateur"></div>
 </section>
-<section id="recrutement">
+<section data-page="recrutement" hidden>
   <h2>Recrutement</h2>
   <div class="card"><h3>Équipes</h3><p>Inscris ton équipe pour participer à nos compétitions.</p></div>
   <div class="card"><h3>Staff</h3><p>Aide à organiser et à faire vivre la ligue.</p></div>
@@ -73,6 +74,21 @@ footer{text-align:center;padding:24px;color:#8f96b8}
 // Colle ton lien d'invitation entre les guillemets
 const LIEN_DISCORD = "https://discord.gg/8n6rDk6sbu";
 if (LIEN_DISCORD) document.querySelectorAll("[data-discord]").forEach(a => a.href = LIEN_DISCORD);
+</script>
+<script>
+// Une page par catégorie, choisie par l'adresse (#classements, #gm…)
+let retourDiscord = false;
+function montrer() {
+  const h = location.hash.slice(1), pages = [...document.querySelectorAll("[data-page]")];
+  if (/^(access_token|error)=/.test(h)) retourDiscord = true;
+  else if (h) retourDiscord = false;
+  const page = pages.some(p => p.dataset.page === h) ? h : retourDiscord ? "gm" : "accueil";
+  pages.forEach(p => p.hidden = p.dataset.page !== page);
+  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", montrer);
+montrer();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
