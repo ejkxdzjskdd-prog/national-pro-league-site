@@ -5,7 +5,7 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const ok = ({ data, error }) => { if (error) throw error; return data; };
 const alerte = e => alert("Erreur : " + (e.message || e));
 const COMPETS = ["L1", "L2", "National Cup"];
-let lignes = [], moi = null;
+let lignes = [], moi = null, fondateur = false;
 
 /* ---------- Classements ---------- */
 // Date du jour à Paris, qui fixe la semaine du match
@@ -27,6 +27,7 @@ async function charger() {
   const semaines = [...new Set(lignes.map(l => lundi(l.matchs.joue_le)))].sort().reverse();
   $("semaine").innerHTML = semaines.map(x => `<option value="${x}">Semaine du ${x.split("-").reverse().join("/")}</option>`).join("");
   afficher();
+  await pageCompetition();
 }
 function ligne(poste) {
   const p = poste.toUpperCase();
@@ -38,10 +39,13 @@ function ligne(poste) {
 function afficher() {
   const semaine = $("periode").value === "semaine";
   $("semaine").hidden = !semaine;
+  $("resultats").innerHTML = tableaux(lignes.filter(l =>
+    (!semaine || lundi(l.matchs.joue_le) === $("semaine").value) &&
+    (!$("compet").value || l.matchs.competition === $("compet").value)), semaine);
+}
+function tableaux(choisies, semaine) {
   const joueurs = {};
-  for (const l of lignes) {
-    if (semaine && lundi(l.matchs.joue_le) !== $("semaine").value) continue;
-    if ($("compet").value && l.matchs.competition !== $("compet").value) continue;
+  for (const l of choisies) {
     const club = l.matchs.clubs?.nom || "?";
     const j = joueurs[l.joueur + "|" + club] ||= { nom: l.joueur, club, m: 0, buts: 0, passes: 0, total: 0, postes: {} };
     j.m++; j.buts += l.buts; j.passes += l.passes; j.total += Number(l.note);
@@ -49,7 +53,7 @@ function afficher() {
   }
   const tous = Object.values(joueurs);
   tous.forEach(j => { j.note = j.total / j.m; j.zone = Object.keys(j.postes).sort((a, b) => j.postes[b] - j.postes[a])[0]; });
-  if (!tous.length) return $("resultats").innerHTML = '<div class="card">Aucun match validé pour le moment.</div>';
+  if (!tous.length) return '<div class="card">Aucun match validé pour le moment.</div>';
   const parNote = (a, b) => b.note - a.note;
   const reguliers = tous.filter(j => j.m >= 2).sort(parNote);
   const bloc = (titre, liste, col, val) => `<div class="card scroll"><h3>${titre}</h3>` + (liste.length
@@ -57,13 +61,79 @@ function afficher() {
       `<tr><td>${i + 1}</td><td>${esc(j.nom)}</td><td>${esc(j.club)}</td><td>${val(j)}</td></tr>`).join("") + "</table>"
     : "<p>Pas encore assez de matchs.</p>") + "</div>";
   const totw = [["ATT", 2], ["MIL", 5], ["DEF", 3], ["G", 1]].flatMap(([z, n]) => reguliers.filter(j => j.zone === z).slice(0, n));
-  $("resultats").innerHTML =
-    bloc("Buteurs", tous.filter(j => j.buts).sort((a, b) => b.buts - a.buts || parNote(a, b)).slice(0, 20), "Buts", j => j.buts) +
+  return bloc("Buteurs", tous.filter(j => j.buts).sort((a, b) => b.buts - a.buts || parNote(a, b)).slice(0, 20), "Buts", j => j.buts) +
     bloc("Passeurs", tous.filter(j => j.passes).sort((a, b) => b.passes - a.passes || parNote(a, b)).slice(0, 20), "Passes", j => j.passes) +
     bloc("Gardiens (2 matchs min.)", reguliers.filter(j => j.zone === "G").slice(0, 10), "Note", j => j.note.toFixed(2)) +
     bloc((semaine ? "TOTW" : "Équipe type") + " en 3-5-2 (2 matchs min.)", totw, "Note", j => `${j.note.toFixed(2)} (${j.zone})`);
 }
 ["periode", "semaine", "compet"].forEach(id => $(id).onchange = afficher);
+
+/* ---------- Page d'une compétition ---------- */
+const PAGES = { "c-l1": "L1", "c-l2": "L2", "c-cup": "National Cup" };
+const jour = d => d.split("-").reverse().join("/");
+function classementEquipes(rencontres) {
+  const equipes = {};
+  const equipe = nom => equipes[nom] ||= { nom, j: 0, g: 0, n: 0, p: 0, bp: 0, bc: 0, pts: 0 };
+  for (const r of rencontres) {
+    const a = equipe(r.dom?.nom || "?"), b = equipe(r.ext?.nom || "?");
+    if (r.buts_dom === null || r.buts_ext === null) continue;
+    for (const [e, pour, contre] of [[a, r.buts_dom, r.buts_ext], [b, r.buts_ext, r.buts_dom]]) {
+      e.j++; e.bp += pour; e.bc += contre;
+      if (pour > contre) { e.g++; e.pts += 3; } else if (pour === contre) { e.n++; e.pts++; } else e.p++;
+    }
+  }
+  return Object.values(equipes).sort((a, b) => b.pts - a.pts || (b.bp - b.bc) - (a.bp - a.bc) || b.bp - a.bp || a.nom.localeCompare(b.nom));
+}
+async function pageCompetition() {
+  const compet = PAGES[location.hash.slice(1)];
+  if (!compet) return;
+  $("ctitre").textContent = compet;
+  const stats = "<h2>Statistiques</h2>" + tableaux(lignes.filter(l => l.matchs.competition === compet), false);
+  const { data: rencontres, error } = await db.from("rencontres")
+    .select("*,dom:clubs!domicile(nom),ext:clubs!exterieur(nom)").eq("competition", compet).order("prevu_le").order("id");
+  if (PAGES[location.hash.slice(1)] !== compet) return;
+  if (error) return $("ccontenu").innerHTML = '<div class="card">Planning indisponible pour le moment.</div>' + stats;
+  let html = "";
+  if (compet !== "National Cup") {
+    const t = classementEquipes(rencontres);
+    html += '<div class="card scroll"><h3>Classement</h3>' + (t.length
+      ? "<table><tr><th>#</th><th>Équipe</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th><th>Pts</th></tr>" + t.map((e, i) =>
+        `<tr><td>${i + 1}</td><td>${esc(e.nom)}</td><td>${e.j}</td><td>${e.g}</td><td>${e.n}</td><td>${e.p}</td><td>${e.bp - e.bc}</td><td><b>${e.pts}</b></td></tr>`).join("") + "</table>"
+      : "<p>Pas encore d'équipes au planning.</p>") + "</div>";
+  }
+  html += '<div class="card"><h3>Planning et scores</h3>' + (rencontres.map(r => {
+    const joue = r.buts_dom !== null && r.buts_ext !== null;
+    let l = `<p><small>${esc(r.journee)} · ${jour(r.prevu_le)}</small><br>${esc(r.dom?.nom)} <b>${joue ? `${r.buts_dom} - ${r.buts_ext}` : "vs"}</b> ${esc(r.ext?.nom)}</p>`;
+    if (fondateur) l += `<p><input id="d${r.id}" type="number" min="0" style="width:64px" value="${r.buts_dom ?? ""}"> - <input id="e${r.id}" type="number" min="0" style="width:64px" value="${r.buts_ext ?? ""}">
+      <button data-score="${r.id}">Score</button> <button data-suppr="${r.id}">Supprimer</button></p>`;
+    return l;
+  }).join("") || "<p>Le planning n'est pas encore publié.</p>") + "</div>";
+  if (fondateur) {
+    const clubs = ok(await db.from("clubs").select("id,nom").eq("valide", true).order("nom"));
+    const options = clubs.map(c => `<option value="${c.id}">${esc(c.nom)}</option>`).join("");
+    html += `<div class="card"><h3>Ajouter une rencontre</h3>
+      <input class="champ" id="rj" placeholder="Journée ou tour (ex. J1)">
+      <input class="champ" id="rdate" type="date" value="2027-02-08">
+      <select class="champ" id="rdom">${options}</select><select class="champ" id="rext">${options}</select>
+      <button id="ajouter">Ajouter</button></div>`;
+  }
+  $("ccontenu").innerHTML = html + stats;
+  const faire = async requete => { try { ok(await requete); await pageCompetition(); } catch (e) { alerte(e); } };
+  $("ccontenu").querySelectorAll("[data-score]").forEach(b => b.onclick = () => {
+    const id = b.dataset.score, d = $("d" + id).value, e = $("e" + id).value;
+    if ((d === "") !== (e === "")) return alert("Remplis les deux scores.");
+    faire(db.from("rencontres").update({ buts_dom: d === "" ? null : d, buts_ext: e === "" ? null : e }).eq("id", id));
+  });
+  $("ccontenu").querySelectorAll("[data-suppr]").forEach(b => b.onclick = () =>
+    confirm("Supprimer cette rencontre ?") && faire(db.from("rencontres").delete().eq("id", b.dataset.suppr)));
+  if (fondateur) $("ajouter").onclick = () => {
+    if (!$("rj").value.trim() || !$("rdate").value || !$("rdom").value || $("rdom").value === $("rext").value)
+      return alert("Indique la journée, la date et deux clubs différents.");
+    faire(db.from("rencontres").insert({ competition: compet, journee: $("rj").value.trim(), prevu_le: $("rdate").value,
+      domicile: $("rdom").value, exterieur: $("rext").value }));
+  };
+}
+addEventListener("hashchange", () => pageCompetition().catch(alerte));
 
 /* ---------- Lecture d'une capture ---------- */
 // Découpe une zone et la passe en texte noir sur fond blanc
@@ -149,7 +219,8 @@ async function espaceGM() {
     try { ok(await db.from("clubs").insert({ nom })); await espaceGM(); } catch (e) { alerte(e); }
   };
   if (valides.length) $("mimg").onchange = preparer;
-  if (ok(await db.rpc("est_fondateur"))) await espaceFondateur();
+  fondateur = ok(await db.rpc("est_fondateur"));
+  if (fondateur) { await espaceFondateur(); await pageCompetition(); }
 }
 async function preparer() {
   const fichier = $("mimg").files[0];

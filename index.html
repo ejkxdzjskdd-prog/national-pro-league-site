@@ -31,6 +31,7 @@ img.capture{width:100%;margin:8px 0}
 nav a[aria-current]{color:#e9b949;font-weight:700}
 .logo{width:100%;max-width:460px;border-radius:16px;margin-bottom:20px}
 nav img{width:32px;height:32px}
+.lien{display:block}
 footer{text-align:center;padding:24px;color:#97937f}
 </style>
 </head>
@@ -51,9 +52,9 @@ footer{text-align:center;padding:24px;color:#97937f}
 </header>
 <section data-page="competitions" hidden>
   <h2>Compétitions</h2>
-  <div class="card"><h3>L1</h3><p>Débute le 8 février<br>10 € par équipe<br>Cashprize : 120 à 200 €</p></div>
-  <div class="card"><h3>L2</h3><p>Débute le 8 février<br>Caution de 5 €, rendue s'il n'y a pas de forfait général</p></div>
-  <div class="card"><h3>National Cup</h3><p>Débute le 8 février<br>5 € par équipe<br>Cashprize : 40 à 80 €</p></div>
+  <a class="card lien" href="#c-l1"><h3>L1</h3><p>Débute le 8 février<br>10 € par équipe<br>Cashprize : 120 à 200 €</p><p><b>Voir le planning, les scores et les stats →</b></p></a>
+  <a class="card lien" href="#c-l2"><h3>L2</h3><p>Débute le 8 février<br>Caution de 5 €, rendue s'il n'y a pas de forfait général</p><p><b>Voir le planning, les scores et les stats →</b></p></a>
+  <a class="card lien" href="#c-cup"><h3>National Cup</h3><p>Débute le 8 février<br>5 € par équipe<br>Cashprize : 40 à 80 €</p><p><b>Voir le planning, les scores et les stats →</b></p></a>
 </section>
 <section data-page="classements" hidden>
   <h2>Classements</h2>
@@ -67,6 +68,11 @@ footer{text-align:center;padding:24px;color:#97937f}
   <div id="compte" class="card">Chargement…</div>
   <div id="espace"></div>
   <div id="fondateur"></div>
+</section>
+<section data-page="competition" hidden>
+  <a href="#competitions">← Compétitions</a>
+  <h2 id="ctitre"></h2>
+  <div id="ccontenu"></div>
 </section>
 <section data-page="recrutement" hidden>
   <h2>Recrutement</h2>
@@ -87,7 +93,7 @@ function montrer() {
   const h = location.hash.slice(1), pages = [...document.querySelectorAll("[data-page]")];
   if (/^(access_token|error)=/.test(h)) retourDiscord = true;
   else if (h) retourDiscord = false;
-  const page = pages.some(p => p.dataset.page === h) ? h : retourDiscord ? "gm" : "accueil";
+  const page = h.startsWith("c-") ? "competition" : pages.some(p => p.dataset.page === h) ? h : retourDiscord ? "gm" : "accueil";
   pages.forEach(p => p.hidden = p.dataset.page !== page);
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + page && !a.ariaLabel ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   scrollTo(0, 0);
