@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>National Pro League</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#0d1020;color:#eef0f8;font-family:system-ui,sans-serif;line-height:1.6}
+nav{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;padding:14px;background:#151a30;position:sticky;top:0}
+a{color:#eef0f8;text-decoration:none}
+header{text-align:center;padding:72px 16px;background:linear-gradient(160deg,#232b5c,#0d1020)}
+h1{font-size:clamp(2rem,9vw,3.5rem);line-height:1.1;text-transform:uppercase}
+header p{margin:16px 0 28px;color:#b9bfda}
+.btn{display:inline-block;background:#5865f2;padding:12px 24px;border-radius:8px;font-weight:700}
+section{max-width:760px;margin:auto;padding:40px 16px;scroll-margin-top:60px}
+h2{color:#ffc94a;margin-bottom:16px}
+.card{background:#151a30;border-radius:12px;padding:20px;margin-bottom:14px}
+footer{text-align:center;padding:24px;color:#8f96b8}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#accueil">Accueil</a>
+  <a href="#competitions">Compétitions</a>
+  <a href="#recrutement">Recrutement</a>
+</nav>
+<header id="accueil">
+  <h1>National Pro League</h1>
+  <p>Le serveur Discord compétitif : affronte les meilleurs.</p>
+  <a class="btn" data-discord href="#">Rejoindre le Discord</a>
+</header>
+<section id="competitions">
+  <h2>Compétitions</h2>
+  <div class="card">La NPL organise des compétitions entre équipes. Les dates et le règlement sont communiqués sur le Discord.</div>
+</section>
+<section id="recrutement">
+  <h2>Recrutement</h2>
+  <div class="card"><h3>Équipes</h3><p>Inscris ton équipe pour participer à nos compétitions.</p></div>
+  <div class="card"><h3>Staff</h3><p>Aide à organiser et à faire vivre la ligue.</p></div>
+  <a class="btn" data-discord href="#">Postuler sur Discord</a>
+</section>
+<footer>National Pro League</footer>
+<script>
+// Colle ton lien d'invitation entre les guillemets
+const LIEN_DISCORD = "";
+if (LIEN_DISCORD) document.querySelectorAll("[data-discord]").forEach(a => a.href = LIEN_DISCORD);
+</script>
+</body>
+</html>
