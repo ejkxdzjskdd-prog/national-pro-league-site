@@ -17,6 +17,16 @@ header p{margin:16px 0 28px;color:#b9bfda}
 section{max-width:760px;margin:auto;padding:40px 16px;scroll-margin-top:60px}
 h2{color:#ffc94a;margin-bottom:16px}
 .card{background:#151a30;border-radius:12px;padding:20px;margin-bottom:14px}
+select,input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #333b66;background:#0d1020;color:#eef0f8;max-width:100%}
+button{background:#5865f2;border:0;font-weight:700;margin:4px 0}
+.champ{display:block;width:100%;margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{padding:6px 4px;border-bottom:1px solid #2a3158;text-align:left}
+td input{width:100%;padding:6px}
+#saisie input[data-k=joueur]{min-width:120px}
+#saisie input:not([data-k=joueur]){width:56px}
+img.capture{width:100%;margin:8px 0}
 footer{text-align:center;padding:24px;color:#8f96b8}
 </style>
 </head>
@@ -25,6 +35,8 @@ footer{text-align:center;padding:24px;color:#8f96b8}
   <a href="#accueil">Accueil</a>
   <a href="#competitions">Compétitions</a>
   <a href="#recrutement">Recrutement</a>
+  <a href="#classements">Classements</a>
+  <a href="#gm">Espace GM</a>
 </nav>
 <header id="accueil">
   <h1>National Pro League</h1>
@@ -36,6 +48,19 @@ footer{text-align:center;padding:24px;color:#8f96b8}
   <div class="card"><h3>L1</h3><p>Débute le 8 février<br>10 € par équipe<br>Cashprize : 120 à 200 €</p></div>
   <div class="card"><h3>L2</h3><p>Débute le 8 février<br>Caution de 5 €, rendue s'il n'y a pas de forfait général</p></div>
   <div class="card"><h3>National Cup</h3><p>Débute le 8 février<br>5 € par équipe<br>Cashprize : 40 à 80 €</p></div>
+</section>
+<section id="classements">
+  <h2>Classements</h2>
+  <select id="periode"><option value="semaine">Semaine</option><option value="saison">Toute la saison</option></select>
+  <select id="semaine"></select>
+  <select id="compet"><option value="">Toutes</option><option>L1</option><option>L2</option><option>National Cup</option></select>
+  <div id="resultats"><div class="card">Chargement…</div></div>
+</section>
+<section id="gm">
+  <h2>Espace GM</h2>
+  <div id="compte" class="card">Chargement…</div>
+  <div id="espace"></div>
+  <div id="fondateur"></div>
 </section>
 <section id="recrutement">
   <h2>Recrutement</h2>
@@ -49,5 +74,8 @@ footer{text-align:center;padding:24px;color:#8f96b8}
 const LIEN_DISCORD = "https://discord.gg/8n6rDk6sbu";
 if (LIEN_DISCORD) document.querySelectorAll("[data-discord]").forEach(a => a.href = LIEN_DISCORD);
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
