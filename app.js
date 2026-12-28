@@ -8,6 +8,8 @@ const COMPETS = ["L1", "L2", "National Cup"];
 let lignes = [], moi = null;
 
 /* ---------- Classements ---------- */
+// Date du jour à Paris, qui fixe la semaine du match
+const aujourdhui = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
 function lundi(date) {
   const d = new Date(date + "T12:00:00Z");
   d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
@@ -138,7 +140,7 @@ async function espaceGM() {
       <select class="champ" id="mclub">${valides.map(c => `<option value="${c.id}">${esc(c.nom)}</option>`).join("")}</select>
       <select class="champ" id="mcompet">${COMPETS.map(c => `<option>${c}</option>`).join("")}</select>
       <input class="champ" id="madv" placeholder="Adversaire">
-      <input class="champ" id="mdate" type="date">
+      <p>Semaine attribuée automatiquement : celle du ${lundi(aujourdhui()).split("-").reverse().join("/")}</p>
       <input class="champ" id="mimg" type="file" accept="image/*">
       <p id="suivi"></p><div id="saisie" class="scroll"></div></div>` : "");
   $("creer").onclick = async () => {
@@ -168,14 +170,14 @@ async function envoyer(fichier) {
     .map(tr => Object.fromEntries([...tr.querySelectorAll("input")].map(i => [i.dataset.k, i.value.trim()])))
     .filter(s => s.joueur);
   const faux = stats.find(s => !s.poste || s.note === "" || !(Number(s.note.replace(",", ".")) <= 10) || !/^\d+$/.test(s.buts) || !/^\d+$/.test(s.passes));
-  if (!$("madv").value.trim() || !$("mdate").value) return alert("Indique l'adversaire et la date.");
+  if (!$("madv").value.trim()) return alert("Indique l'adversaire.");
   if (!stats.length || faux) return alert("Vérifie la ligne : " + (faux?.joueur || "aucun joueur"));
   $("envoyer").disabled = true;
   try {
     const chemin = `${moi.id}/${Date.now()}`;
     ok(await db.storage.from("captures").upload(chemin, fichier));
     const match = ok(await db.from("matchs").insert({ club_id: $("mclub").value, competition: $("mcompet").value,
-      adversaire: $("madv").value.trim(), joue_le: $("mdate").value, capture: chemin }).select().single());
+      adversaire: $("madv").value.trim(), joue_le: aujourdhui(), capture: chemin }).select().single());
     ok(await db.from("stats").insert(stats.map(s => ({ ...s, note: s.note.replace(",", "."), match_id: match.id }))));
     $("saisie").innerHTML = ""; $("mimg").value = "";
     $("suivi").textContent = "Match envoyé, en attente de validation.";
